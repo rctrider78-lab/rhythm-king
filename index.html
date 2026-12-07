@@ -3,113 +3,245 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#090719">
 <title>RHYTHM KING</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;min-height:100vh;
- background:radial-gradient(circle at top,#29205c,#090719 65%);
- color:white;font-family:Arial,sans-serif;
- display:flex;align-items:center;justify-content:center;
- text-align:center;padding:20px;
+ margin:0;background:radial-gradient(circle at top,#30205f,#090719 70%);
+ color:white;font-family:Arial,sans-serif;text-align:center;
+ min-height:100vh;touch-action:manipulation;
 }
-.game{width:100%;max-width:440px}
-.logo{
- font-size:42px;font-weight:1000;
- letter-spacing:3px;
- color:#fff;text-shadow:0 0 15px #9c55ff,0 0 35px #633cff;
-}
-.crown{font-size:65px;margin-bottom:12px}
-.sub{color:#b9a9ff;letter-spacing:5px;font-size:13px}
-.panel{
- margin-top:35px;padding:28px 18px;
- background:#ffffff0d;border:1px solid #8d67ff66;
- border-radius:24px;box-shadow:0 0 30px #633cff33;
-}
+button{cursor:pointer;color:white;border:0;font-weight:bold}
+.wrap{max-width:480px;margin:auto;padding:20px 14px}
+.logo{font-size:34px;font-weight:1000;letter-spacing:3px;
+ color:white;text-shadow:0 0 15px #a35cff,0 0 30px #7442ff}
+.crown{font-size:48px;margin-top:12px}
+.sub{color:#c1aaff;letter-spacing:5px;font-size:12px}
+.panel{margin-top:30px;padding:25px 16px;background:#ffffff0c;
+ border:1px solid #9d6cff66;border-radius:22px}
 h2{font-size:23px}
-p{color:#c5bddf;line-height:1.6}
-button{
- border:0;border-radius:14px;padding:17px;
- width:100%;font-size:17px;font-weight:bold;
- color:white;background:linear-gradient(90deg,#773cff,#d33cff);
- box-shadow:0 0 22px #8d43ff66;
- cursor:pointer;margin-top:18px;
-}
-button:active{transform:scale(.97)}
-#play{display:none}
-.pads{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:25px}
-.pad{
- height:105px;background:#251b49;border:2px solid #a36cff;
- border-radius:18px;font-size:18px;
- box-shadow:0 0 15px #854dff55;
- touch-action:manipulation;
-}
-.pad.hit{background:#a04cff;transform:scale(.95)}
-.score{font-size:23px;color:#ffe36e}
-#message{color:#70f5ff;font-size:21px;margin-top:15px}
+p{color:#c7bde4;line-height:1.5}
+.mainbtn{width:100%;padding:17px;margin-top:16px;border-radius:14px;
+ font-size:17px;background:linear-gradient(90deg,#713cff,#d43cff);
+ box-shadow:0 0 20px #874cff66}
+#game{display:none}
+.stats{display:flex;justify-content:space-around;margin:15px 0;
+ background:#ffffff10;padding:13px;border-radius:14px}
+.stat b{display:block;font-size:21px;color:#ffe37b}
+.stat small{color:#c9b8ff}
+#message{height:30px;color:#65efff;font-weight:bold;font-size:22px}
+.board{position:relative;height:430px;max-height:55vh;min-height:320px;
+ display:grid;grid-template-columns:repeat(4,1fr);overflow:hidden;
+ background:#100d29;border:1px solid #7752b9;border-radius:15px}
+.lane{position:relative;border-right:1px solid #ffffff20;
+ background:linear-gradient(180deg,#ffffff04,#8b48ff0b)}
+.lane:last-child{border:0}
+.note{position:absolute;width:76%;height:17px;left:12%;
+ border-radius:7px;box-shadow:0 0 14px currentColor}
+.hitline{position:absolute;bottom:48px;left:0;width:100%;
+ height:4px;background:white;box-shadow:0 0 15px #fff;z-index:2}
+.pads{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.pad{height:65px;border-radius:12px;background:#291b51;
+ border:2px solid #9b6aff;font-size:12px;touch-action:manipulation}
+.pad:active,.pad.active{background:#8d43ff;transform:scale(.94)}
+#result{display:none}
+.resultscore{font-size:46px;color:#ffe47b;font-weight:bold}
+#homebtn{background:#393050}
+@media(max-height:650px){.board{height:330px}}
 </style>
 </head>
 <body>
-<div class="game">
+<div class="wrap">
  <div id="home">
   <div class="crown">👑</div>
   <div class="logo">RHYTHM KING</div>
   <div class="sub">FEEL THE BEAT</div>
   <div class="panel">
    <h2>🥁 Welcome, Music King!</h2>
-   <p>Feel the rhythm. Hit the drums.<br>Become the King!</p>
-   <button onclick="startGame()">▶ START GAME</button>
+   <p>Catch the falling notes.<br>Hit the drums at the right time!</p>
+   <button class="mainbtn" onclick="startGame()">▶ START GAME</button>
   </div>
   <p>🎵 MUSIC • DRUMS • CHALLENGE</p>
  </div>
 
- <div id="play">
-  <div class="logo" style="font-size:29px">RHYTHM KING</div>
-  <p>DRUM PRACTICE</p>
-  <div class="score">SCORE: <span id="score">0</span></div>
-  <div id="message">READY?</div>
-  <div class="pads">
-   <button class="pad" onclick="hit(this)">🥁<br>DRUM 1</button>
-   <button class="pad" onclick="hit(this)">🪘<br>DRUM 2</button>
-   <button class="pad" onclick="hit(this)">🔔<br>DRUM 3</button>
-   <button class="pad" onclick="hit(this)">🎵<br>DRUM 4</button>
+ <div id="game">
+  <div class="logo" style="font-size:25px">RHYTHM KING</div>
+  <p>DEMO RHYTHM – LEVEL 1</p>
+  <div class="stats">
+   <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+   <div class="stat"><small>COMBO</small><b id="combo">0</b></div>
+   <div class="stat"><small>BEST</small><b id="best">0</b></div>
   </div>
-  <button onclick="goHome()">⌂ HOME</button>
+  <div id="message">GET READY!</div>
+  <div class="board" id="board">
+   <div class="lane"></div><div class="lane"></div>
+   <div class="lane"></div><div class="lane"></div>
+   <div class="hitline"></div>
+  </div>
+  <div class="pads">
+   <button class="pad" onclick="hit(0)">🥁<br>DRUM 1</button>
+   <button class="pad" onclick="hit(1)">🪘<br>DRUM 2</button>
+   <button class="pad" onclick="hit(2)">🔔<br>DRUM 3</button>
+   <button class="pad" onclick="hit(3)">🎵<br>DRUM 4</button>
+  </div>
+  <p>Tap the correct drum when the note reaches the line!</p>
+  <button class="mainbtn" id="homebtn" onclick="goHome()">⌂ HOME</button>
+ </div>
+
+ <div id="result" class="panel">
+  <div class="crown">🏆</div>
+  <h2>SONG COMPLETED!</h2>
+  <div class="resultscore" id="finalscore">0</div>
+  <p>YOUR FINAL SCORE</p>
+  <h3 id="grade">GOOD GAME!</h3>
+  <button class="mainbtn" onclick="startGame()">↻ PLAY AGAIN</button>
+  <button class="mainbtn" id="homebtn" onclick="goHome()">⌂ HOME</button>
  </div>
 </div>
+
 <script>
-let score=0;
-let audio;
-function startGame(){
- document.getElementById('home').style.display='none';
- document.getElementById('play').style.display='block';
- score=0;
- document.getElementById('score').textContent=score;
- document.getElementById('message').textContent='LET’S PLAY!';
- audio=new (window.AudioContext||window.webkitAudioContext)();
-}
-function hit(btn){
+let audio=null,score=0,combo=0,best=0;
+let notes=[],running=false,startTime=0,raf=0;
+let duration=30000,spawnIndex=0;
+const colors=['#ff4edb','#42eaff','#ffe35b','#79ff9b'];
+const lanes=[...document.querySelectorAll('.lane')];
+const pads=[...document.querySelectorAll('.pad')];
+const board=document.getElementById('board');
+const hitTime=0.48;
+const fallTime=1800;
+const patterns=[
+ [0,1,2,3],[0,0,2,1],[3,2,1,0],[0,2,1,3],
+ [1,3,0,2],[2,2,3,0],[1,0,3,2],[0,1,0,3]
+];
+let patternIndex=0;
+
+function sound(lane){
  if(!audio)return;
  if(audio.state==='suspended')audio.resume();
  const osc=audio.createOscillator();
  const gain=audio.createGain();
- osc.type='triangle';
- osc.frequency.value=100+Math.random()*250;
+ const freqs=[100,160,440,260];
+ osc.type=lane===2?'sine':'triangle';
+ osc.frequency.value=freqs[lane];
  gain.gain.setValueAtTime(.5,audio.currentTime);
- gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.2);
  osc.connect(gain);gain.connect(audio.destination);
- osc.start();osc.stop(audio.currentTime+.18);
- score+=10;
- document.getElementById('score').textContent=score;
- document.getElementById('message').textContent='NICE HIT!';
- btn.classList.add('hit');
- setTimeout(()=>btn.classList.remove('hit'),120);
+ osc.start();osc.stop(audio.currentTime+.2);
 }
+
+function makeNotes(){
+ notes=[];
+ for(let t=1000;t<duration;t+=500){
+  let lane=patterns[patternIndex%patterns.length][Math.floor(t/500)%4];
+  notes.push({time:t,lane:lane,done:false,el:null});
+ }
+ spawnIndex=0;
+}
+
+function startGame(){
+ cancelAnimationFrame(raf);
+ document.getElementById('home').style.display='none';
+ document.getElementById('result').style.display='none';
+ document.getElementById('game').style.display='block';
+ audio=new(window.AudioContext||window.webkitAudioContext)();
+ if(audio.state==='suspended')audio.resume();
+ score=0;combo=0;
+ updateStats();
+ document.getElementById('message').textContent='GET READY!';
+ lanes.forEach(l=>l.querySelectorAll('.note').forEach(n=>n.remove()));
+ patternIndex++;
+ makeNotes();
+ running=true;
+ startTime=performance.now()+1500;
+ raf=requestAnimationFrame(loop);
+}
+
+function updateStats(){
+ document.getElementById('score').textContent=score;
+ document.getElementById('combo').textContent=combo;
+ document.getElementById('best').textContent=best;
+}
+
+function loop(now){
+ if(!running)return;
+ let elapsed=now-startTime;
+ if(elapsed>=duration+fallTime){
+  finishGame();return;
+ }
+ while(spawnIndex<notes.length &&
+       notes[spawnIndex].time-fallTime<=elapsed){
+  let n=notes[spawnIndex++];
+  n.el=document.createElement('div');
+  n.el.className='note';
+  n.el.style.background=colors[n.lane];
+  n.el.style.color=colors[n.lane];
+  lanes[n.lane].appendChild(n.el);
+ }
+ const height=board.clientHeight;
+ const target=height*(1-hitTime);
+ notes.forEach(n=>{
+  if(n.done||!n.el)return;
+  let y=height*(elapsed-n.time+fallTime)/fallTime;
+  n.el.style.top=(y-8)+'px';
+  if(elapsed>n.time+180){
+   n.done=true;
+   n.el.remove();
+   combo=0;
+   document.getElementById('message').textContent='MISS!';
+   updateStats();
+  }
+ });
+ raf=requestAnimationFrame(loop);
+}
+
+function hit(lane){
+ if(!running)return;
+ sound(lane);
+ pads[lane].classList.add('active');
+ setTimeout(()=>pads[lane].classList.remove('active'),100);
+ let elapsed=performance.now()-startTime;
+ let candidates=notes.filter(n=>!n.done&&n.lane===lane);
+ let nearest=null,diff=99999;
+ candidates.forEach(n=>{
+  let d=Math.abs(elapsed-n.time);
+  if(d<diff){diff=d;nearest=n;}
+ });
+ if(nearest&&diff<=180){
+  nearest.done=true;
+  nearest.el?.remove();
+  combo++;
+  let points=diff<=90?100:50;
+  score+=points+Math.min(combo,50);
+  best=Math.max(best,score);
+  document.getElementById('message').textContent=
+    diff<=90?'PERFECT!':'GOOD!';
+ }else{
+  combo=0;
+  document.getElementById('message').textContent='MISS!';
+ }
+ updateStats();
+}
+
+function finishGame(){
+ running=false;
+ cancelAnimationFrame(raf);
+ lanes.forEach(l=>l.querySelectorAll('.note').forEach(n=>n.remove()));
+ document.getElementById('game').style.display='none';
+ document.getElementById('result').style.display='block';
+ document.getElementById('finalscore').textContent=score;
+ document.getElementById('grade').textContent=
+  score>=4500?'👑 RHYTHM KING!':score>=2500?'⭐ GREAT PLAYER!':'🥁 KEEP PRACTICING!';
+}
+
 function goHome(){
- document.getElementById('play').style.display='none';
+ running=false;
+ cancelAnimationFrame(raf);
+ document.getElementById('game').style.display='none';
+ document.getElementById('result').style.display='none';
  document.getElementById('home').style.display='block';
+ lanes.forEach(l=>l.querySelectorAll('.note').forEach(n=>n.remove()));
 }
 </script>
 </body>
