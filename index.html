@@ -1,1 +1,116 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090719">
+<title>RHYTHM KING</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;
+ background:radial-gradient(circle at top,#29205c,#090719 65%);
+ color:white;font-family:Arial,sans-serif;
+ display:flex;align-items:center;justify-content:center;
+ text-align:center;padding:20px;
+}
+.game{width:100%;max-width:440px}
+.logo{
+ font-size:42px;font-weight:1000;
+ letter-spacing:3px;
+ color:#fff;text-shadow:0 0 15px #9c55ff,0 0 35px #633cff;
+}
+.crown{font-size:65px;margin-bottom:12px}
+.sub{color:#b9a9ff;letter-spacing:5px;font-size:13px}
+.panel{
+ margin-top:35px;padding:28px 18px;
+ background:#ffffff0d;border:1px solid #8d67ff66;
+ border-radius:24px;box-shadow:0 0 30px #633cff33;
+}
+h2{font-size:23px}
+p{color:#c5bddf;line-height:1.6}
+button{
+ border:0;border-radius:14px;padding:17px;
+ width:100%;font-size:17px;font-weight:bold;
+ color:white;background:linear-gradient(90deg,#773cff,#d33cff);
+ box-shadow:0 0 22px #8d43ff66;
+ cursor:pointer;margin-top:18px;
+}
+button:active{transform:scale(.97)}
+#play{display:none}
+.pads{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:25px}
+.pad{
+ height:105px;background:#251b49;border:2px solid #a36cff;
+ border-radius:18px;font-size:18px;
+ box-shadow:0 0 15px #854dff55;
+ touch-action:manipulation;
+}
+.pad.hit{background:#a04cff;transform:scale(.95)}
+.score{font-size:23px;color:#ffe36e}
+#message{color:#70f5ff;font-size:21px;margin-top:15px}
+</style>
+</head>
+<body>
+<div class="game">
+ <div id="home">
+  <div class="crown">👑</div>
+  <div class="logo">RHYTHM KING</div>
+  <div class="sub">FEEL THE BEAT</div>
+  <div class="panel">
+   <h2>🥁 Welcome, Music King!</h2>
+   <p>Feel the rhythm. Hit the drums.<br>Become the King!</p>
+   <button onclick="startGame()">▶ START GAME</button>
+  </div>
+  <p>🎵 MUSIC • DRUMS • CHALLENGE</p>
+ </div>
+
+ <div id="play">
+  <div class="logo" style="font-size:29px">RHYTHM KING</div>
+  <p>DRUM PRACTICE</p>
+  <div class="score">SCORE: <span id="score">0</span></div>
+  <div id="message">READY?</div>
+  <div class="pads">
+   <button class="pad" onclick="hit(this)">🥁<br>DRUM 1</button>
+   <button class="pad" onclick="hit(this)">🪘<br>DRUM 2</button>
+   <button class="pad" onclick="hit(this)">🔔<br>DRUM 3</button>
+   <button class="pad" onclick="hit(this)">🎵<br>DRUM 4</button>
+  </div>
+  <button onclick="goHome()">⌂ HOME</button>
+ </div>
+</div>
+<script>
+let score=0;
+let audio;
+function startGame(){
+ document.getElementById('home').style.display='none';
+ document.getElementById('play').style.display='block';
+ score=0;
+ document.getElementById('score').textContent=score;
+ document.getElementById('message').textContent='LET’S PLAY!';
+ audio=new (window.AudioContext||window.webkitAudioContext)();
+}
+function hit(btn){
+ if(!audio)return;
+ if(audio.state==='suspended')audio.resume();
+ const osc=audio.createOscillator();
+ const gain=audio.createGain();
+ osc.type='triangle';
+ osc.frequency.value=100+Math.random()*250;
+ gain.gain.setValueAtTime(.5,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);
+ osc.connect(gain);gain.connect(audio.destination);
+ osc.start();osc.stop(audio.currentTime+.18);
+ score+=10;
+ document.getElementById('score').textContent=score;
+ document.getElementById('message').textContent='NICE HIT!';
+ btn.classList.add('hit');
+ setTimeout(()=>btn.classList.remove('hit'),120);
+}
+function goHome(){
+ document.getElementById('play').style.display='none';
+ document.getElementById('home').style.display='block';
+}
+</script>
+</body>
+</html>
